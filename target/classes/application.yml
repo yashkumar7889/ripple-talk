@@ -1,0 +1,121 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: ripple-talk
+
+  # ── Database ────────────────────────────────────────────────────
+  datasource:
+    url: jdbc:mysql://localhost:3306/rippledb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:password}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  # ── JPA ─────────────────────────────────────────────────────────
+  jpa:
+    hibernate:
+      ddl-auto: update          # use 'validate' in production
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+
+  # ── Redis ────────────────────────────────────────────────────────
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 10
+          max-idle: 5
+          min-idle: 2
+          max-wait: 1000ms
+
+  # ── Cache (Redis) ────────────────────────────────────────────────
+  cache:
+    type: redis
+    redis:
+      time-to-live: 600000      # 10 minutes default
+
+  # ── File Uploads ─────────────────────────────────────────────────
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 16MB
+      max-request-size: 20MB
+
+# ── JWT ────────────────────────────────────────────────────────────
+# Generate a strong secret: openssl rand -hex 32
+jwt:
+  secret: ${JWT_SECRET:5a7134743777217a25432a462d4a614e645267556b58703273357638792f423f}
+  access-token-expiration: 900000       # 15 minutes  (ms)
+  refresh-token-expiration: 604800000   # 7 days      (ms)
+
+# ── Rate Limiting ──────────────────────────────────────────────────
+rate-limit:
+  auth:
+    capacity: 5
+    refill-tokens: 5
+    refill-duration-seconds: 60
+  messages:
+    capacity: 100
+    refill-tokens: 100
+    refill-duration-seconds: 60
+  api:
+    capacity: 200
+    refill-tokens: 200
+    refill-duration-seconds: 60
+
+# ── SpringDoc / Swagger UI (versioned: /api/v1/) ──────────────────
+# UI:   http://localhost:8080/swagger-ui.html
+# JSON: http://localhost:8080/v3/api-docs
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    try-it-out-enabled: true        # allow sending real requests from the UI
+    operations-sorter: method       # sort by HTTP verb
+    tags-sorter: alpha
+    display-request-duration: true
+    filter: true                    # search/filter bar in UI
+    persist-authorization: true     # remember Bearer token across page reloads
+  default-produces-media-type: application/json
+  default-consumes-media-type: application/json
+  show-actuator: false
+
+# ── Actuator ───────────────────────────────────────────────────────
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+# ── Logging ────────────────────────────────────────────────────────
+logging:
+  level:
+    com.rippletalk: DEBUG
+    org.springframework.security: INFO
+    org.springframework.web.socket: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

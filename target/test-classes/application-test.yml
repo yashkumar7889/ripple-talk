@@ -1,0 +1,62 @@
+# ─── Test profile — used by all @ActiveProfiles("test") tests ──────────────
+# Datasource is overridden at runtime by @DynamicPropertySource (Testcontainers)
+# so the URL below acts only as a fallback.
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/rippledb_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: testuser
+    password: testpass
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop   # fresh schema on every test run
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  # Redis — unit tests mock the RedisTemplate; integration tests use a real
+  # Redis that must be running locally on 6379, OR you can switch the host/port
+  # to point at a Docker Redis started outside the test suite.
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 1000ms
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: 60000   # 1 minute in tests
+
+# JWT — fixed secret for deterministic token generation in tests
+jwt:
+  secret: 5a7134743777217a25432a462d4a614e645267556b58703273357638792f423f
+  access-token-expiration: 900000
+  refresh-token-expiration: 604800000
+
+# Rate limiting — set high so tests don't accidentally trip the limiter
+# (RateLimitWorkflowTest temporarily overrides these via ReflectionTestUtils)
+rate-limit:
+  auth:
+    capacity: 1000
+    refill-tokens: 1000
+    refill-duration-seconds: 1
+  messages:
+    capacity: 1000
+    refill-tokens: 1000
+    refill-duration-seconds: 1
+  api:
+    capacity: 1000
+    refill-tokens: 1000
+    refill-duration-seconds: 1
+
+logging:
+  level:
+    com.rippletalk: WARN
+    org.springframework.security: WARN
+    org.springframework.web.socket: WARN
+    org.testcontainers: INFO

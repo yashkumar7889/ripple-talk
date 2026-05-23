@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    database-platform: org.hibernate.dialect.MySQLDialect
+  data:
+    redis:
+      host: localhost
+      port: 6370   # use a test Redis or mock
+
+jwt:
+  secret: 5a7134743777217a25432a462d4a614e645267556b58703273357638792f423f
+  access-token-expiration: 900000
+  refresh-token-expiration: 604800000
